@@ -24,7 +24,7 @@ So I decided to build a small filter that runs *before* the text is sent. The id
 
 ## What I actually did
 
-**Data.** Everything is synthetic. I wrote a generator that builds Arabic sentences from templates. First names and family names are split into three completely disjoint pools (train/validation/test) so the test set never contains a name the model has seen. National IDs and IBANs are constructed so that they pass the real checksums. I also generated hard negatives — numbers that look like IDs but fail the check — so the system learns not to flag every long digit sequence.
+**Data.** Everything is synthetic. I wrote a generator that builds Arabic sentences from templates. First names and family names are split into three completely disjoint pools (train/validation/test) so the test set never contains a name the model has seen. National IDs and IBANs are constructed so that they pass the real checksums. I also generated hard negative numbers that look like IDs but fail the check  so the system learns not to flag every long digit sequence.
 
 **Model.** I started from `aubmindlab/bert-base-arabertv02` (AraBERTv02), a BERT-base model pretrained on Arabic text. I added a token-classification head with eleven labels (O plus B- and I- tags for five entity types: PERSON, NATIONAL_ID, PHONE, IBAN, EMAIL) and continued training it on the synthetic data. This is the same overall recipe we practised in the workshop, only with token labels instead of sentence labels.
 
@@ -49,7 +49,7 @@ I also wrote twelve sentences in my own style (Gulf dialect, mixed spacing, Arab
 
 ## What I learned
 
-The regex was already excellent on clean phone numbers, IBANs, and emails. The fine-tuned model’s real gain appeared on names. Informal writing and the Arabic conjunction “و” still cause problems; two names joined without a space are often merged or partially missed. An invalid ID number is correctly rejected by the checksum, yet it remains personal data in practice — so the system under-reports some real risk.
+The regex was already excellent on clean phone numbers, IBANs, and emails. The fine-tuned model’s real gain appeared on names. Informal writing and the Arabic conjunction “و” still cause problems; two names joined without a space are often merged or partially missed. An invalid ID number is correctly rejected by the checksum, yet it remains personal data in practice,  so the system under-reports some real risk.
 
 The largest limitation is the gap between synthetic data and messy real text. The model looks very strong on the generated test set and weaker on sentences I write myself. I did not hide this; it is the most honest finding of the project.
 
